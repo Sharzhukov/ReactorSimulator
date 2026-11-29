@@ -1,0 +1,17 @@
+# Rust build artifacts
+/target/
+
+# Runtime data and local settings
+/saves/*
+!/saves/.gitkeep
+/config/settings.json
+
+# Editor and operating system files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
