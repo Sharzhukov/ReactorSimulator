@@ -21,6 +21,7 @@ The model is illustrative. Its equations, parameters, and visualizations do not 
 - A desktop with graphics drivers compatible with Bevy 0.14; the app opens
   a native window and is not a headless service. Sound requires a working
   audio output device.
+- On Linux, the default window backend is X11. A Wayland desktop needs XWayland.
 - Linux also needs system build dependencies. Follow [Bevy 0.14's distribution-specific guide](https://github.com/bevyengine/bevy/blob/v0.14.2/docs/linux_dependencies.md).
   On Debian or Ubuntu, install at least the following:
 
