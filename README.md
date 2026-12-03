@@ -16,8 +16,22 @@ The model is illustrative. Its equations, parameters, and visualizations do not 
 
 ## Requirements
 
-- Rust toolchain with Cargo (edition 2021).
-- A graphics environment supported by Bevy 0.14 and a working audio output device for sound.
+- A current stable Rust toolchain from [rustup](https://rustup.rs/) and Cargo.
+  The project uses Rust edition 2021 and checks in a dependency lockfile.
+- A desktop with graphics drivers compatible with Bevy 0.14; the app opens
+  a native window and is not a headless service. Sound requires a working
+  audio output device.
+- Linux also needs system build dependencies. Follow [Bevy 0.14's distribution-specific guide](https://github.com/bevyengine/bevy/blob/v0.14.2/docs/linux_dependencies.md).
+  On Debian or Ubuntu, install at least the following:
+
+  ```sh
+  sudo apt install build-essential pkg-config libx11-dev libasound2-dev libudev-dev
+  ```
+
+  A Cargo error about missing `alsa.pc` usually means the ALSA development
+  package is missing, rather than a problem in the project's Rust source.
+- On macOS, install the Xcode command line tools. On Windows, use the Rust
+  MSVC toolchain and Visual Studio Build Tools with **Desktop development with C++**.
 
 ## Run
 
@@ -26,14 +40,12 @@ Clone the repository and launch from its directory:
 ```sh
 git clone https://github.com/Sharzhukov/ReactorSimulator.git
 cd ReactorSimulator
-cargo run
+cargo run --locked
 ```
 
-Build a release version with:
-
-```sh
-cargo run --release
-```
+Use `cargo run --release --locked` to build and launch an optimized executable,
+or `cargo build --release --locked` to build it without opening a window. The
+first build can take a while because it also compiles Bevy and its dependencies.
 
 ## Controls
 
@@ -51,13 +63,13 @@ cargo run --release
 
 ## Configuration and saves
 
-Runtime settings are stored locally in `config/settings.json`; simulation saves are stored under `saves/`. These user-specific files are ignored by Git. If settings are missing, the application creates or loads defaults through its persistence layer.
+Runtime settings and saves are stored in `config/settings.json` and `saves/` under the source directory used for the build. They do not follow the executable when it is moved. Git ignores these user-specific files. When settings are missing, the application starts with defaults.
 
 ## Development
 
 ```sh
-cargo check
-cargo test
+cargo check --locked
+cargo test --locked
 ```
 
 The source is organized by subsystem under `src/`: physics, scenarios, persistence, audio, interface, and 3D scene setup.
