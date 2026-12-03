@@ -109,7 +109,7 @@ pub struct PersistenceManager {
 
 impl PersistenceManager {
     pub fn new() -> Self {
-        let base_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let base_dir = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
         let saves_dir = base_dir.join("saves");
         let config_dir = base_dir.join("config");
         let _ = fs::create_dir_all(&saves_dir);
