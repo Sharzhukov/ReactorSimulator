@@ -2,7 +2,7 @@
 name = "kronos_reactor_3d"
 version = "1.0.0"
 edition = "2021"
-description = "KRONOS-IV (ВВЭР-1200): Научно-инженерный 3D-симулятор атомного энергоблока с полной физикой, 3D-камерами, звуковым синтезом и сценариями аварий"
+description = "Educational desktop reactor and power-plant simulation built with Bevy"
 
 [dependencies]
 bevy = { version = "0.14.2", default-features = false, features = [
