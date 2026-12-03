@@ -1,0 +1,86 @@
+name: Build and test
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, test and package (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux-x86_64
+            executable: target/release/kronos_reactor_3d
+          - runner: macos-15
+            target: macos-arm64
+            executable: target/release/kronos_reactor_3d
+          - runner: windows-2022
+            target: windows-x86_64
+            executable: target/release/kronos_reactor_3d.exe
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install native build dependencies (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libx11-dev libasound2-dev libudev-dev
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Build the release executable
+        run: cargo +stable build --release --locked --jobs 3
+      - name: Test with the same profile
+        run: cargo +stable test --release --locked --jobs 3
+      - name: Package the executable
+        shell: python
+        env:
+          PACKAGE_NAME: reactor-simulator-${{ matrix.target }}
+          EXECUTABLE: ${{ matrix.executable }}
+        run: |
+          import os
+          import pathlib
+          import shutil
+          import tarfile
+          import zipfile
+
+          name = os.environ["PACKAGE_NAME"]
+          executable = pathlib.Path(os.environ["EXECUTABLE"])
+          bundle = pathlib.Path("ci-package") / name
+          bundle.mkdir(parents=True)
+          shutil.copy2(executable, bundle / executable.name)
+          for file in ("README.md", "LICENSE"):
+              shutil.copy2(file, bundle / file)
+
+          output = pathlib.Path("ci-artifacts")
+          output.mkdir()
+          if os.name == "nt":
+              with zipfile.ZipFile(output / (name + ".zip"), "w", zipfile.ZIP_DEFLATED) as archive:
+                  for file in sorted(bundle.iterdir()):
+                      archive.write(file, file.relative_to(bundle.parent))
+          else:
+              with tarfile.open(output / (name + ".tar.gz"), "w:gz") as archive:
+                  archive.add(bundle, arcname=name)
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reactor-simulator-${{ matrix.target }}
+          path: ci-artifacts/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

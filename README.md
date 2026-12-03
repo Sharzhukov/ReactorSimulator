@@ -64,7 +64,7 @@ first build can take a while because it also compiles Bevy and its dependencies.
 
 ## Configuration and saves
 
-Runtime settings and saves are stored in `config/settings.json` and `saves/` under the source directory used for the build. They do not follow the executable when it is moved. Git ignores these user-specific files. When settings are missing, the application starts with defaults.
+Runtime settings and saves are stored in `config/settings.json` and `saves/` under the working directory. When using `cargo run` from the repository root, this is the same location used by earlier versions. For an extracted build, open a terminal in the extracted directory and launch the binary from there; it no longer refers to the source directory on the build machine. Git ignores these user-specific files. When settings are missing, the application starts with defaults.
 
 ## Development
 
@@ -74,6 +74,18 @@ cargo test --locked
 ```
 
 The source is organized by subsystem under `src/`: physics, scenarios, persistence, audio, interface, and 3D scene setup.
+
+## Continuous integration and builds
+
+GitHub Actions runs for pull requests to `main`, new commits on `main`, and
+manual runs from the **Actions** tab. This workflow builds with Cargo and runs the existing Rust unit tests using the checked-in lockfile, both in the release profile.
+For a successful platform job, download its artifact from the run's **Artifacts**
+section: Linux x86-64, macOS Apple Silicon, or Windows x64. Extract the downloaded ZIP,
+then extract the archive it contains and run the executable.
+The archives include the executable, README and license; they are unsigned,
+are retained for 14 days, and do not trigger a public GitHub Release.
+The build tests do not launch the desktop window. Native graphics and audio
+libraries still need to be provided by the system.
 
 ## License
 
